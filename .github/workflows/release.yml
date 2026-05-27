@@ -223,20 +223,15 @@ jobs:
           class JiraCli < Formula
             desc "Fast, agent-friendly CLI for Atlassian Jira Cloud"
             homepage "https://github.com/osodevops/jira-cli"
-            version "${VERSION}"
             license "MIT"
 
-            on_macos do
-              if Hardware::CPU.arm?
-                url "${BASE_URL}/jira-aarch64-apple-darwin.tar.gz"
-                sha256 "${SHA_ARM64}"
-              else
-                url "${BASE_URL}/jira-x86_64-apple-darwin.tar.gz"
-                sha256 "${SHA_X86_64_MAC}"
-              end
-            end
-
-            on_linux do
+            if OS.mac? && Hardware::CPU.arm?
+              url "${BASE_URL}/jira-aarch64-apple-darwin.tar.gz"
+              sha256 "${SHA_ARM64}"
+            elsif OS.mac?
+              url "${BASE_URL}/jira-x86_64-apple-darwin.tar.gz"
+              sha256 "${SHA_X86_64_MAC}"
+            elsif OS.linux? && Hardware::CPU.intel?
               url "${BASE_URL}/jira-x86_64-unknown-linux-gnu.tar.gz"
               sha256 "${SHA_X86_64_LINUX}"
             end

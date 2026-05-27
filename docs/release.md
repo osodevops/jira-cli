@@ -69,11 +69,14 @@ The `Release` workflow then:
 gh release view v0.1.0
 
 brew update
+brew audit --formula --strict osodevops/tap/jira-cli
 brew install osodevops/tap/jira-cli
+brew test osodevops/tap/jira-cli
 jira --version
 jira --help >/dev/null
 
 scoop bucket add osodevops https://github.com/osodevops/scoop-bucket
+scoop checkup
 scoop install jira
 jira --version
 ```
