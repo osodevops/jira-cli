@@ -24,7 +24,7 @@ chrono = { version = "0.4", features = ["serde"] }
 clap = { version = "4", features = ["derive", "env", "string", "wrap_help"] }
 clap_complete = "4"
 clap_complete_nushell = "4"
-clap_mangen = "0.2"
+clap_mangen = "0.3"
 comfy-table = "7"
 csv = "1"
 dirs = "6"
