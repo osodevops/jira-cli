@@ -31,11 +31,29 @@ jobs:
       - name: Verify release tag
         shell: bash
         run: |
+          set -euo pipefail
           if [[ ! "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.+][0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::Release workflow requires a semver tag; got ${RELEASE_TAG}."
             exit 1
           fi
-      - uses: actions/checkout@v4
+          if [[ "${GITHUB_REF_TYPE}" != "tag" && -z "${{ inputs.tag }}" ]]; then
+            echo "::error::Manual release runs from a branch must provide the tag input."
+            exit 1
+          fi
+      - name: Verify package manager publishing secrets
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          SCOOP_BUCKET_TOKEN: ${{ secrets.SCOOP_BUCKET_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in HOMEBREW_TAP_TOKEN SCOOP_BUCKET_TOKEN; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::$name is required before creating a release."
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
           ref: ${{ env.RELEASE_TAG }}
           fetch-depth: 0
@@ -44,7 +62,7 @@ jobs:
         with:
           toolchain: stable
           components: clippy, rustfmt
-      - uses: actions/cache@v4
+      - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
         with:
           path: |
             ~/.cargo/registry
@@ -55,6 +73,8 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --all-targets --all-features -- -D warnings
       - run: cargo test --all-targets --all-features
+      - run: command -v cargo-audit >/dev/null || cargo install cargo-audit
+      - run: cargo audit
       - run: cargo build --release
       - run: ./target/release/jira --help > /dev/null
       - run: |
@@ -83,14 +103,14 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
           ref: ${{ env.RELEASE_TAG }}
       - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # stable
         with:
           toolchain: stable
           targets: ${{ matrix.target }}
-      - uses: actions/cache@v4
+      - uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
         with:
           path: |
             ~/.cargo/registry
@@ -127,7 +147,7 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           7z a "${GITHUB_WORKSPACE}/jira-${{ matrix.target }}.zip" "jira-${{ matrix.target }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: jira-${{ matrix.target }}
           path: jira-${{ matrix.target }}.*
@@ -138,10 +158,10 @@ jobs:
     needs: build-assets
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
           ref: ${{ env.RELEASE_TAG }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
         with:
           pattern: jira-*
           path: dist
@@ -161,3 +181,174 @@ jobs:
           else
             gh release create "$RELEASE_TAG" --title "$RELEASE_TAG" --generate-notes dist/*
           fi
+
+  homebrew:
+    name: Publish Homebrew Formula
+    needs: create-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update Homebrew tap
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${HOMEBREW_TAP_TOKEN:-}" ]; then
+            echo "::error::HOMEBREW_TAP_TOKEN is required to publish osodevops/homebrew-tap."
+            exit 1
+          fi
+
+          VERSION="${RELEASE_TAG#v}"
+          BASE_URL="https://github.com/osodevops/jira-cli/releases/download/${RELEASE_TAG}"
+
+          gh release download "${RELEASE_TAG}" \
+            --repo "${{ github.repository }}" \
+            --pattern "jira-aarch64-apple-darwin.tar.gz" \
+            --output arm64.tar.gz
+          gh release download "${RELEASE_TAG}" \
+            --repo "${{ github.repository }}" \
+            --pattern "jira-x86_64-apple-darwin.tar.gz" \
+            --output x86_64_mac.tar.gz
+          gh release download "${RELEASE_TAG}" \
+            --repo "${{ github.repository }}" \
+            --pattern "jira-x86_64-unknown-linux-gnu.tar.gz" \
+            --output x86_64_linux.tar.gz
+
+          SHA_ARM64=$(sha256sum arm64.tar.gz | awk '{print $1}')
+          SHA_X86_64_MAC=$(sha256sum x86_64_mac.tar.gz | awk '{print $1}')
+          SHA_X86_64_LINUX=$(sha256sum x86_64_linux.tar.gz | awk '{print $1}')
+
+          cat > jira-cli.rb <<FORMULA
+          class JiraCli < Formula
+            desc "Fast, agent-friendly CLI for Atlassian Jira Cloud"
+            homepage "https://github.com/osodevops/jira-cli"
+            version "${VERSION}"
+            license "MIT"
+
+            on_macos do
+              if Hardware::CPU.arm?
+                url "${BASE_URL}/jira-aarch64-apple-darwin.tar.gz"
+                sha256 "${SHA_ARM64}"
+              else
+                url "${BASE_URL}/jira-x86_64-apple-darwin.tar.gz"
+                sha256 "${SHA_X86_64_MAC}"
+              end
+            end
+
+            on_linux do
+              url "${BASE_URL}/jira-x86_64-unknown-linux-gnu.tar.gz"
+              sha256 "${SHA_X86_64_LINUX}"
+            end
+
+            def install
+              package = Dir["jira-*"].first || "."
+              bin.install "#{package}/bin/jira"
+              bash_completion.install "#{package}/completions/jira.bash" => "jira"
+              zsh_completion.install "#{package}/completions/_jira"
+              fish_completion.install "#{package}/completions/jira.fish"
+              man1.install Dir["#{package}/man/*.1"]
+              doc.install "#{package}/README.md", "#{package}/CHANGELOG.md", "#{package}/LICENSE"
+            end
+
+            test do
+              assert_match "jira #{version}", shell_output("#{bin}/jira --version")
+              assert_match "Usage:", shell_output("#{bin}/jira --help")
+            end
+          end
+          FORMULA
+
+          sed -i 's/^          //' jira-cli.rb
+
+          git clone "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/osodevops/homebrew-tap.git" tap
+          mkdir -p tap/Formula
+          cp jira-cli.rb tap/Formula/jira-cli.rb
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Formula/jira-cli.rb
+          git diff --staged --quiet || git commit -m "jira-cli ${VERSION}"
+          git push
+
+  scoop:
+    name: Publish Scoop Manifest
+    needs: create-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update Scoop bucket
+        env:
+          SCOOP_BUCKET_TOKEN: ${{ secrets.SCOOP_BUCKET_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${SCOOP_BUCKET_TOKEN:-}" ]; then
+            echo "::error::SCOOP_BUCKET_TOKEN is required to publish osodevops/scoop-bucket."
+            exit 1
+          fi
+
+          VERSION="${RELEASE_TAG#v}"
+          ARCHIVE="jira-x86_64-pc-windows-msvc.zip"
+          BASE_URL="https://github.com/osodevops/jira-cli/releases/download/${RELEASE_TAG}"
+
+          gh release download "${RELEASE_TAG}" \
+            --repo "${{ github.repository }}" \
+            --pattern "${ARCHIVE}" \
+            --output "${ARCHIVE}"
+          SHA_WINDOWS=$(sha256sum "${ARCHIVE}" | awk '{print $1}')
+
+          cat > jira.json <<MANIFEST
+          {
+            "version": "${VERSION}",
+            "description": "Fast, agent-friendly CLI for Atlassian Jira Cloud",
+            "homepage": "https://github.com/osodevops/jira-cli",
+            "license": "MIT",
+            "architecture": {
+              "64bit": {
+                "url": "${BASE_URL}/${ARCHIVE}",
+                "hash": "${SHA_WINDOWS}"
+              }
+            },
+            "extract_dir": "jira-x86_64-pc-windows-msvc",
+            "bin": "bin\\\\jira.exe",
+            "checkver": "github",
+            "autoupdate": {
+              "architecture": {
+                "64bit": {
+                  "url": "https://github.com/osodevops/jira-cli/releases/download/v\$version/${ARCHIVE}"
+                }
+              }
+            }
+          }
+          MANIFEST
+
+          sed -i 's/^          //' jira.json
+
+          git clone "https://x-access-token:${SCOOP_BUCKET_TOKEN}@github.com/osodevops/scoop-bucket.git" bucket
+          mkdir -p bucket/bucket
+          cp jira.json bucket/bucket/jira.json
+          cd bucket
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add bucket/jira.json
+          git diff --staged --quiet || git commit -m "Update jira to ${RELEASE_TAG}"
+          git push
+
+  release-complete:
+    name: Release Complete
+    runs-on: ubuntu-latest
+    needs: [pre-release-gate, build-assets, create-release, homebrew, scoop]
+    if: always()
+    steps:
+      - name: Check release jobs
+        shell: bash
+        run: |
+          if [ "${{ needs.pre-release-gate.result }}" != "success" ] || \
+             [ "${{ needs.build-assets.result }}" != "success" ] || \
+             [ "${{ needs.create-release.result }}" != "success" ] || \
+             [ "${{ needs.homebrew.result }}" != "success" ] || \
+             [ "${{ needs.scoop.result }}" != "success" ]; then
+            echo "::error::One or more release jobs failed."
+            exit 1
+          fi
+          echo "Release completed"

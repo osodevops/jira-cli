@@ -1,0 +1,45 @@
+name: Command request
+description: Propose a new Jira command, flag, output field, or workflow
+title: "command: "
+labels:
+  - enhancement
+  - command
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Workflow
+      description: What are you trying to automate or make easier?
+      placeholder: As a release manager, I need to...
+    validations:
+      required: true
+  - type: textarea
+    id: proposed_command
+    attributes:
+      label: Proposed CLI shape
+      description: Show the command, flags, and expected output mode.
+      render: bash
+      placeholder: jira version release ENG 1.2.3 --dry-run --output json
+    validations:
+      required: true
+  - type: textarea
+    id: jira_api
+    attributes:
+      label: Jira API surface
+      description: If known, list the Jira REST API endpoints or permissions involved.
+      placeholder: /rest/api/3/...
+  - type: textarea
+    id: output
+    attributes:
+      label: Expected structured output
+      description: Include JSON fields if this command will be used by agents or CI.
+      render: json
+  - type: checkboxes
+    id: requirements
+    attributes:
+      label: Requirements
+      options:
+        - label: The command should support `--dry-run` if it mutates Jira data.
+        - label: The command should work with `--output json`.
+        - label: The command should be safe with `--no-input`.
+        - label: The command should update README/docs/man page examples.

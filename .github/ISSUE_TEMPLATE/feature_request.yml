@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest a product, documentation, packaging, or integration improvement
+title: "feat: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What gap or friction are you seeing?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What workarounds or designs did you consider?
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: Include commands, scripts, JSON output, or links to related CLI behavior.
+      render: bash
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This affects scripting or machine-readable output.
+        - label: This affects authentication or token handling.
+        - label: This affects release packaging or installation.
+        - label: This affects documentation or examples.

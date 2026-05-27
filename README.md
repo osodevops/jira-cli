@@ -6,11 +6,20 @@ Every command is designed for both humans and automation: tables in terminals, s
 
 [![CI](https://github.com/osodevops/jira-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/osodevops/jira-cli/actions/workflows/ci.yml)
 [![Release](https://github.com/osodevops/jira-cli/actions/workflows/release.yml/badge.svg)](https://github.com/osodevops/jira-cli/releases)
+[![Homebrew](https://img.shields.io/badge/Homebrew-osodevops%2Ftap-blue)](https://github.com/osodevops/homebrew-tap)
+[![Scoop](https://img.shields.io/badge/Scoop-osodevops%2Fbucket-blue)](https://github.com/osodevops/scoop-bucket)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ## Install
 
 ```bash
+# Homebrew (macOS/Linux)
+brew install osodevops/tap/jira-cli
+
+# Scoop (Windows)
+scoop bucket add osodevops https://github.com/osodevops/scoop-bucket
+scoop install jira
+
 # Pre-built binaries
 # https://github.com/osodevops/jira-cli/releases
 
@@ -362,9 +371,21 @@ The CI workflow runs:
 - `cargo audit`
 - release smoke checks for `--version`, `--help`, and manpage generation
 
-The release workflow builds release archives for macOS, Linux, and Windows targets, uploads checksums, and can be run from a semver tag or manually with a tag input.
+The release workflow builds release archives for macOS, Linux, and Windows targets, uploads checksums, publishes the GitHub Release, updates `osodevops/homebrew-tap`, and updates `osodevops/scoop-bucket`. It can be run from a semver tag or manually with a tag input. See [docs/release.md](docs/release.md).
+
+Release publishing requires these repository or organization secrets:
+
+- `HOMEBREW_TAP_TOKEN` with push access to `osodevops/homebrew-tap`
+- `SCOOP_BUCKET_TOKEN` with push access to `osodevops/scoop-bucket`
 
 The separate `Jira Cloud Smoke` workflow validates a sandbox Jira site with real create/edit/comment/worklog/attachment/delete operations. See [docs/sandbox-smoke.md](docs/sandbox-smoke.md).
+
+## Project Governance
+
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
+- [Support](SUPPORT.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
 
 ## Development
 

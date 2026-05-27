@@ -1,0 +1,94 @@
+name: Bug report
+description: Report a reproducible Jira CLI problem
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Do not paste Jira API tokens, OAuth secrets, cookies, or private issue data.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened?
+      placeholder: The command failed when...
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: Paste the exact command and redact project keys or issue keys only if needed.
+      render: bash
+      placeholder: jira issue view ENG-123 --output json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include stderr/stdout with secrets redacted.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Provide the smallest set of steps that reproduces the issue.
+      placeholder: |
+        1. Configure profile with ...
+        2. Run ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: dropdown
+    id: auth
+    attributes:
+      label: Auth method
+      options:
+        - API token
+        - OAuth 3LO
+        - Environment variables
+        - Unknown
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: jira version
+      description: Run `jira --version`.
+      placeholder: jira 0.1.0 (abcdef0)
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: macOS 15.5 arm64, Ubuntu 24.04 x86_64, Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Include relevant `jira auth doctor --output json`, `jira config show --output json`, or `RUST_LOG=jira_cli=debug` output with secrets redacted.
+      render: json
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I have removed API tokens, OAuth secrets, and private issue data.
+          required: true
+        - label: I have checked the latest release and main branch behavior where practical.
+          required: false
