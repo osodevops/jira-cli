@@ -1,0 +1,37 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira-config-init 1  "jira-config-init " 
+.SH NAME
+jira\-config\-init \- Create a config file
+.SH SYNOPSIS
+\fBjira config init\fR [\fB\-\-profile\fR] [\fB\-\-site\fR] [\fB\-\-email\fR] [\fB\-\-default\-project\fR] [\fB\-\-default\-board\fR] [\fB\-\-force\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Create a config file
+.SH OPTIONS
+.TP
+\fB\-\-profile\fR \fI<PROFILE>\fR [default: default]
+
+.TP
+\fB\-\-site\fR \fI<SITE>\fR
+
+.RS
+May also be specified with the \fBJIRA_SITE\fR environment variable. 
+.RE
+.TP
+\fB\-\-email\fR \fI<EMAIL>\fR
+
+.RS
+May also be specified with the \fBJIRA_EMAIL\fR environment variable. 
+.RE
+.TP
+\fB\-\-default\-project\fR \fI<DEFAULT_PROJECT>\fR
+
+.TP
+\fB\-\-default\-board\fR \fI<DEFAULT_BOARD>\fR
+
+.TP
+\fB\-\-force\fR
+
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

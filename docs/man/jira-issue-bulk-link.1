@@ -1,0 +1,54 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira-issue-bulk-link 1  "jira-issue-bulk-link " 
+.SH NAME
+jira\-issue\-bulk\-link \- Link many issues
+.SH SYNOPSIS
+\fBjira issue bulk\-link\fR [\fB\-\-keys\fR] [\fB\-\-file\fR] [\fB\-\-jsonl\fR] [\fB\-\-jql\fR] [\fB\-\-concurrency\fR] [\fB\-\-stop\-on\-error\fR] [\fB\-\-progress\-jsonl\fR] <\fB\-\-type\fR> <\fB\-\-to\fR> [\fB\-\-direction\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fIISSUES\fR] 
+.SH DESCRIPTION
+Link many issues
+.SH OPTIONS
+.TP
+\fB\-\-keys\fR \fI<KEYS>\fR
+
+.TP
+\fB\-\-file\fR \fI<FILE>\fR
+
+.TP
+\fB\-\-jsonl\fR \fI<JSONL>\fR
+
+.TP
+\fB\-\-jql\fR \fI<JQL>\fR
+
+.TP
+\fB\-\-concurrency\fR \fI<CONCURRENCY>\fR
+
+.TP
+\fB\-\-stop\-on\-error\fR
+
+.TP
+\fB\-\-progress\-jsonl\fR
+
+.TP
+\fB\-\-type\fR \fI<LINK_TYPE>\fR
+
+.TP
+\fB\-\-to\fR \fI<TO>\fR
+
+.TP
+\fB\-\-direction\fR \fI<DIRECTION>\fR [default: outward]
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+inward
+.IP \(bu 2
+outward
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+[\fIISSUES\fR]
+

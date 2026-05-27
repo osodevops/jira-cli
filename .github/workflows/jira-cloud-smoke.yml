@@ -1,0 +1,118 @@
+name: Jira Cloud Smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jira-cloud-smoke
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+  RUSTFLAGS: -D warnings
+  JIRA_SMOKE_SITE: ${{ secrets.JIRA_SMOKE_SITE }}
+  JIRA_SMOKE_EMAIL: ${{ secrets.JIRA_SMOKE_EMAIL }}
+  JIRA_SMOKE_TOKEN: ${{ secrets.JIRA_SMOKE_TOKEN }}
+  JIRA_SMOKE_PROJECT: ${{ secrets.JIRA_SMOKE_PROJECT }}
+  JIRA_SMOKE_ISSUE_TYPE: ${{ vars.JIRA_SMOKE_ISSUE_TYPE }}
+  JIRA_SMOKE_BOARD_ID: ${{ vars.JIRA_SMOKE_BOARD_ID }}
+
+jobs:
+  smoke:
+    name: Jira Cloud Sandbox Smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # stable
+        with:
+          toolchain: stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-jira-cloud-smoke-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-jira-cloud-smoke-
+      - run: cargo build --release
+      - name: Run sandbox smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for name in JIRA_SMOKE_SITE JIRA_SMOKE_EMAIL JIRA_SMOKE_TOKEN JIRA_SMOKE_PROJECT; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::$name must be configured as a repository secret for Jira Cloud smoke tests."
+              exit 1
+            fi
+          done
+
+          ISSUE_TYPE="${JIRA_SMOKE_ISSUE_TYPE:-Task}"
+          CONFIG="${RUNNER_TEMP}/jira-smoke-config.toml"
+          JIRA=(./target/release/jira --config "$CONFIG" --output json --compact --no-input)
+          ISSUE_KEY=""
+
+          cleanup() {
+            if [ -n "$ISSUE_KEY" ]; then
+              "${JIRA[@]}" issue delete "$ISSUE_KEY" --yes || true
+            fi
+          }
+          trap cleanup EXIT
+
+          "${JIRA[@]}" config init \
+            --site "$JIRA_SMOKE_SITE" \
+            --email "$JIRA_SMOKE_EMAIL" \
+            --default-project "$JIRA_SMOKE_PROJECT" \
+            --force
+          "${JIRA[@]}" auth setup-token --token "$JIRA_SMOKE_TOKEN"
+          "${JIRA[@]}" auth doctor
+          "${JIRA[@]}" user current
+          "${JIRA[@]}" project view "$JIRA_SMOKE_PROJECT"
+          "${JIRA[@]}" field list --max 25
+          "${JIRA[@]}" cache refresh projects
+          "${JIRA[@]}" cache refresh fields
+          "${JIRA[@]}" completions dynamic project "$JIRA_SMOKE_PROJECT" --values-only
+
+          CREATE_JSON=$("${JIRA[@]}" issue create \
+            --project "$JIRA_SMOKE_PROJECT" \
+            --type "$ISSUE_TYPE" \
+            --summary "jira-cli smoke ${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --description "Automated sandbox smoke test from GitHub Actions.")
+          ISSUE_KEY=$(jq -r '.data.key // empty' <<<"$CREATE_JSON")
+          if [ -z "$ISSUE_KEY" ]; then
+            echo "::error::Issue create did not return a key."
+            echo "$CREATE_JSON"
+            exit 1
+          fi
+
+          "${JIRA[@]}" issue view "$ISSUE_KEY"
+          "${JIRA[@]}" issue edit "$ISSUE_KEY" --label jira-cli-smoke
+          "${JIRA[@]}" issue list --jql "key = $ISSUE_KEY" --max 1
+          "${JIRA[@]}" bulk comment "$ISSUE_KEY" --body "Bulk dry-run from run ${GITHUB_RUN_ID}." --dry-run
+          "${JIRA[@]}" bulk comment "$ISSUE_KEY" --body "Bulk smoke comment from run ${GITHUB_RUN_ID}."
+          COMMENT_JSON=$("${JIRA[@]}" comment add "$ISSUE_KEY" --body "Smoke comment from run ${GITHUB_RUN_ID}.")
+          COMMENT_ID=$(jq -r '.data.id // empty' <<<"$COMMENT_JSON")
+          if [ -n "$COMMENT_ID" ]; then
+            "${JIRA[@]}" comment view "$ISSUE_KEY" "$COMMENT_ID"
+            "${JIRA[@]}" comment update "$ISSUE_KEY" "$COMMENT_ID" --body "Updated smoke comment."
+          fi
+
+          "${JIRA[@]}" worklog add "$ISSUE_KEY" --time-spent 1m --comment "Smoke worklog."
+          "${JIRA[@]}" worklog total "$ISSUE_KEY"
+
+          ATTACHMENT="${RUNNER_TEMP}/jira-smoke-attachment.txt"
+          printf 'jira-cli smoke attachment\n' > "$ATTACHMENT"
+          "${JIRA[@]}" attachment upload "$ISSUE_KEY" "$ATTACHMENT"
+          "${JIRA[@]}" attachment list "$ISSUE_KEY"
+
+          if [ -n "${JIRA_SMOKE_BOARD_ID:-}" ]; then
+            "${JIRA[@]}" board view "$JIRA_SMOKE_BOARD_ID"
+            "${JIRA[@]}" cache refresh boards --project "$JIRA_SMOKE_PROJECT"
+            "${JIRA[@]}" cache refresh sprints --board "$JIRA_SMOKE_BOARD_ID"
+            "${JIRA[@]}" sprint list --board "$JIRA_SMOKE_BOARD_ID" --state active || true
+            "${JIRA[@]}" issue list --jql "project = $JIRA_SMOKE_PROJECT AND @current-sprint" --board "$JIRA_SMOKE_BOARD_ID" --max 1 || true
+          fi

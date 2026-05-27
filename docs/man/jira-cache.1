@@ -1,0 +1,26 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira-cache 1  "jira-cache " 
+.SH NAME
+jira\-cache \- Manage local SQLite metadata cache
+.SH SYNOPSIS
+\fBjira cache\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Manage local SQLite metadata cache
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+jira\-cache\-info(1)
+Show cache path, schema, counts, and refresh state
+.TP
+jira\-cache\-path(1)
+Print the SQLite cache path
+.TP
+jira\-cache\-refresh(1)
+Refresh cached Jira metadata
+.TP
+jira\-cache\-clear(1)
+Clear all cached metadata

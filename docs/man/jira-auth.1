@@ -1,0 +1,38 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira-auth 1  "jira-auth " 
+.SH NAME
+jira\-auth \- Manage authentication and tokens
+.SH SYNOPSIS
+\fBjira auth\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Manage authentication and tokens
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+jira\-auth\-setup\-token(1)
+Store a scoped Jira API token for the active profile
+.TP
+jira\-auth\-login(1)
+Login with Atlassian OAuth 2.0 3LO
+.TP
+jira\-auth\-refresh(1)
+Refresh the stored OAuth token for the active profile
+.TP
+jira\-auth\-status(1)
+Show authentication status without printing secrets
+.TP
+jira\-auth\-logout(1)
+Remove stored token for the active profile
+.TP
+jira\-auth\-list(1)
+List profiles with stored fallback tokens
+.TP
+jira\-auth\-doctor(1)
+Validate profile, credentials, and Jira API access
+.TP
+jira\-auth\-migrate(1)
+Placeholder for future plaintext\-token migration

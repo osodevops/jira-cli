@@ -1,0 +1,46 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira-auth-login 1  "jira-auth-login " 
+.SH NAME
+jira\-auth\-login \- Login with Atlassian OAuth 2.0 3LO
+.SH SYNOPSIS
+\fBjira auth login\fR [\fB\-\-client\-id\fR] [\fB\-\-client\-secret\fR] [\fB\-\-code\fR] [\fB\-\-redirect\-uri\fR] [\fB\-\-cloud\-id\fR] [\fB\-\-scopes\fR] [\fB\-\-no\-open\fR] [\fB\-\-callback\-host\fR] [\fB\-\-callback\-port\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Login with Atlassian OAuth 2.0 3LO
+.SH OPTIONS
+.TP
+\fB\-\-client\-id\fR \fI<CLIENT_ID>\fR
+
+.RS
+May also be specified with the \fBJIRA_OAUTH_CLIENT_ID\fR environment variable. 
+.RE
+.TP
+\fB\-\-client\-secret\fR \fI<CLIENT_SECRET>\fR
+
+.RS
+May also be specified with the \fBJIRA_OAUTH_CLIENT_SECRET\fR environment variable. 
+.RE
+.TP
+\fB\-\-code\fR \fI<CODE>\fR
+
+.TP
+\fB\-\-redirect\-uri\fR \fI<REDIRECT_URI>\fR
+
+.TP
+\fB\-\-cloud\-id\fR \fI<CLOUD_ID>\fR
+
+.TP
+\fB\-\-scopes\fR \fI<SCOPES>\fR
+
+.TP
+\fB\-\-no\-open\fR
+
+.TP
+\fB\-\-callback\-host\fR \fI<CALLBACK_HOST>\fR
+
+.TP
+\fB\-\-callback\-port\fR \fI<CALLBACK_PORT>\fR
+
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

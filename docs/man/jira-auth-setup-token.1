@@ -1,0 +1,34 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira-auth-setup-token 1  "jira-auth-setup-token " 
+.SH NAME
+jira\-auth\-setup\-token \- Store a scoped Jira API token for the active profile
+.SH SYNOPSIS
+\fBjira auth setup\-token\fR [\fB\-\-token\fR] [\fB\-\-email\fR] [\fB\-\-site\fR] [\fB\-\-token\-file\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Store a scoped Jira API token for the active profile
+.SH OPTIONS
+.TP
+\fB\-\-token\fR \fI<TOKEN>\fR
+
+.RS
+May also be specified with the \fBJIRA_TOKEN\fR environment variable. 
+.RE
+.TP
+\fB\-\-email\fR \fI<EMAIL>\fR
+
+.RS
+May also be specified with the \fBJIRA_EMAIL\fR environment variable. 
+.RE
+.TP
+\fB\-\-site\fR \fI<SITE>\fR
+
+.RS
+May also be specified with the \fBJIRA_SITE\fR environment variable. 
+.RE
+.TP
+\fB\-\-token\-file\fR \fI<TOKEN_FILE>\fR
+
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

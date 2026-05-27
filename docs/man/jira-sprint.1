@@ -1,0 +1,41 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira-sprint 1  "jira-sprint " 
+.SH NAME
+jira\-sprint \- Manage Jira Software sprints
+.SH SYNOPSIS
+\fBjira sprint\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Manage Jira Software sprints
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+jira\-sprint\-list(1)
+List sprints for a board
+.TP
+jira\-sprint\-view(1)
+View one sprint
+.TP
+jira\-sprint\-current(1)
+Show the active sprint for a board
+.TP
+jira\-sprint\-previous(1)
+Show the most recently closed sprint for a board
+.TP
+jira\-sprint\-create(1)
+Create a sprint
+.TP
+jira\-sprint\-start(1)
+Start a future sprint
+.TP
+jira\-sprint\-close(1)
+Close an active sprint
+.TP
+jira\-sprint\-add\-issues(1)
+Add issues to a sprint
+.TP
+jira\-sprint\-remove\-issues(1)
+Move issues out of active/future sprints and back to the backlog

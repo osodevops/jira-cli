@@ -1,0 +1,23 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira-user 1  "jira-user " 
+.SH NAME
+jira\-user \- Read user metadata
+.SH SYNOPSIS
+\fBjira user\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Read user metadata
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+jira\-user\-search(1)
+Search users by query
+.TP
+jira\-user\-view(1)
+View a user by accountId
+.TP
+jira\-user\-current(1)
+Show current user

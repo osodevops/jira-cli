@@ -1,0 +1,26 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira-attachment 1  "jira-attachment " 
+.SH NAME
+jira\-attachment \- Manage issue attachments
+.SH SYNOPSIS
+\fBjira attachment\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Manage issue attachments
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+jira\-attachment\-list(1)
+List attachments on an issue
+.TP
+jira\-attachment\-upload(1)
+Upload one or more files to an issue
+.TP
+jira\-attachment\-download(1)
+Download an attachment by content URL
+.TP
+jira\-attachment\-delete(1)
+Delete an attachment by id

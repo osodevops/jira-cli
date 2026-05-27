@@ -1,0 +1,41 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira-completions-dynamic 1  "jira-completions-dynamic " 
+.SH NAME
+jira\-completions\-dynamic \- Print cache\-backed dynamic completion candidates
+.SH SYNOPSIS
+\fBjira completions dynamic\fR [\fB\-\-limit\fR] [\fB\-\-values\-only\fR] [\fB\-h\fR|\fB\-\-help\fR] <\fIKIND\fR> [\fIPREFIX\fR] 
+.SH DESCRIPTION
+Print cache\-backed dynamic completion candidates
+.SH OPTIONS
+.TP
+\fB\-\-limit\fR \fI<LIMIT>\fR [default: 50]
+
+.TP
+\fB\-\-values\-only\fR
+
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+<\fIKIND\fR>
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+project
+.IP \(bu 2
+field
+.IP \(bu 2
+user
+.IP \(bu 2
+board
+.IP \(bu 2
+sprint
+.IP \(bu 2
+status
+.RE
+.TP
+[\fIPREFIX\fR]
+

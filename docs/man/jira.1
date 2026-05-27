@@ -1,0 +1,186 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira 1  "jira 0.1.0 (unknown)" 
+.SH NAME
+jira \- A fast, agent\-friendly CLI for Atlassian Jira Cloud
+.SH SYNOPSIS
+\fBjira\fR [\fB\-p\fR|\fB\-\-profile\fR] [\fB\-\-site\fR] [\fB\-o\fR|\fB\-\-output\fR] [\fB\-\-compact\fR] [\fB\-F\fR|\fB\-\-fields\fR] [\fB\-\-no\-color\fR] [\fB\-\-no\-input\fR] [\fB\-q\fR|\fB\-\-quiet\fR] [\fB\-v\fR|\fB\-\-verbose\fR]... [\fB\-\-dry\-run\fR] [\fB\-\-debug\-curl\fR] [\fB\-\-config\fR] [\fB\-\-page\-size\fR] [\fB\-\-max\fR] [\fB\-\-all\fR] [\fB\-\-log\-format\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fB\-V\fR|\fB\-\-version\fR] [\fIsubcommands\fR]
+.SH DESCRIPTION
+A fast, agent\-friendly CLI for Atlassian Jira Cloud
+.SH OPTIONS
+.TP
+\fB\-p\fR, \fB\-\-profile\fR \fI<PROFILE>\fR
+
+.RS
+May also be specified with the \fBJIRA_PROFILE\fR environment variable. 
+.RE
+.TP
+\fB\-\-site\fR \fI<SITE>\fR
+
+.RS
+May also be specified with the \fBJIRA_SITE\fR environment variable. 
+.RE
+.TP
+\fB\-o\fR, \fB\-\-output\fR \fI<OUTPUT>\fR
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+auto
+.IP \(bu 2
+table
+.IP \(bu 2
+json
+.IP \(bu 2
+jsonl
+.IP \(bu 2
+csv
+.IP \(bu 2
+tsv
+.IP \(bu 2
+yaml
+.IP \(bu 2
+plain
+.RE
+.RS
+May also be specified with the \fBJIRA_OUTPUT\fR environment variable. 
+.RE
+.TP
+\fB\-\-compact\fR
+
+.TP
+\fB\-F\fR, \fB\-\-fields\fR \fI<FIELDS>\fR
+
+.TP
+\fB\-\-no\-color\fR
+
+.TP
+\fB\-\-no\-input\fR
+
+.TP
+\fB\-q\fR, \fB\-\-quiet\fR
+
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+
+.TP
+\fB\-\-dry\-run\fR
+
+.TP
+\fB\-\-debug\-curl\fR
+
+.TP
+\fB\-\-config\fR \fI<CONFIG>\fR
+
+.RS
+May also be specified with the \fBJIRA_CONFIG\fR environment variable. 
+.RE
+.TP
+\fB\-\-page\-size\fR \fI<PAGE_SIZE>\fR
+
+.TP
+\fB\-\-max\fR \fI<MAX>\fR
+
+.TP
+\fB\-\-all\fR
+
+.TP
+\fB\-\-log\-format\fR \fI<LOG_FORMAT>\fR [default: text]
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)
+.TP
+\fB\-V\fR, \fB\-\-version\fR
+Print version
+.SH SUBCOMMANDS
+.TP
+jira\-auth(1)
+Manage authentication and tokens
+.TP
+jira\-config(1)
+Manage local configuration
+.TP
+jira\-issue(1)
+Read and update Jira issues
+.TP
+jira\-comment(1)
+Manage issue comments
+.TP
+jira\-worklog(1)
+Manage issue worklogs
+.TP
+jira\-attachment(1)
+Manage issue attachments
+.TP
+jira\-project(1)
+Read project metadata
+.TP
+jira\-board(1)
+Manage Jira Software boards
+.TP
+jira\-sprint(1)
+Manage Jira Software sprints
+.TP
+jira\-epic(1)
+Manage Jira Software epics
+.TP
+jira\-bulk(1)
+Run safe bulk operations across many issues
+.TP
+jira\-field(1)
+Read issue field metadata
+.TP
+jira\-user(1)
+Read user metadata
+.TP
+jira\-cache(1)
+Manage local SQLite metadata cache
+.TP
+jira\-search(1)
+Search issues with JQL
+.TP
+jira\-completions(1)
+Generate shell completions and man pages
+.SH EXTRA
+GETTING STARTED:
+  jira config init \-\-site example.atlassian.net \-\-email you@example.com
+  jira auth setup\-token \-\-token $JIRA_TOKEN
+  jira issue view ENG\-123
+
+ENVIRONMENT VARIABLES:
+  JIRA_TOKEN              API token override for the active profile
+  JIRA_TOKEN_<PROFILE>    Profile\-specific API token override
+  JIRA_EMAIL              Jira account email for API token auth
+  JIRA_SITE               Jira Cloud site, e.g. example.atlassian.net
+  JIRA_PROFILE            Named profile to use
+  JIRA_OUTPUT             Output format: auto, table, json, jsonl, csv, tsv, yaml, plain
+  JIRA_CONFIG             Path to config file
+  JIRA_API_BASE_URL       Test/dev override for API base URL
+  JIRA_OAUTH_CLIENT_ID    Atlassian OAuth 3LO client ID
+  JIRA_OAUTH_CLIENT_SECRET Atlassian OAuth 3LO client secret
+  JIRA_CACHE_PATH         Override SQLite cache path
+
+EXAMPLES:
+  jira issue view ENG\-123 \-\-output json
+  jira issue body ENG\-123 \-\-plain
+  jira issue list \-\-jql \*(Aqproject = ENG AND statusCategory != Done\*(Aq \-\-all \-o jsonl
+  jira comment add ENG\-123 \-\-body \*(AqBuild passed\*(Aq
+  jira issue create \-\-project ENG \-\-type Task \-\-summary \*(AqShip CLI docs\*(Aq \-\-dry\-run
+  jira cache refresh fields
+  jira sprint current \-\-board 42
+  jira bulk comment \-\-keys ENG\-123,ENG\-124 \-\-body \*(AqQueued for triage\*(Aq \-\-dry\-run
+  jira worklog add ENG\-123 \-\-time\-spent 1h30m \-\-comment \*(AqImplementation\*(Aq
+  jira attachment upload ENG\-123 ./report.pdf
+  jira completions man \-\-dir docs/man
+.SH VERSION
+v0.1.0 (unknown)

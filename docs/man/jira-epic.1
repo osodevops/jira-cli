@@ -1,0 +1,26 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira-epic 1  "jira-epic " 
+.SH NAME
+jira\-epic \- Manage Jira Software epics
+.SH SYNOPSIS
+\fBjira epic\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Manage Jira Software epics
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+jira\-epic\-list(1)
+List epics for a board
+.TP
+jira\-epic\-view(1)
+View one epic by key or id
+.TP
+jira\-epic\-add\-issues(1)
+Add issues to an epic
+.TP
+jira\-epic\-remove\-issues(1)
+Remove issues from their epic

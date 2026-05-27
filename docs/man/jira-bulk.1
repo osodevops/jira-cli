@@ -1,0 +1,32 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira-bulk 1  "jira-bulk " 
+.SH NAME
+jira\-bulk \- Run safe bulk operations across many issues
+.SH SYNOPSIS
+\fBjira bulk\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Run safe bulk operations across many issues
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+jira\-bulk\-transition(1)
+Transition many issues
+.TP
+jira\-bulk\-edit(1)
+Edit fields on many issues
+.TP
+jira\-bulk\-assign(1)
+Assign or unassign many issues
+.TP
+jira\-bulk\-comment(1)
+Add the same comment to many issues
+.TP
+jira\-bulk\-link(1)
+Link many issues to one target issue
+.TP
+jira\-bulk\-delete(1)
+Delete many issues

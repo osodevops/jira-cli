@@ -1,0 +1,163 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, for example v0.1.0
+        required: false
+  push:
+    tags:
+      - v*.*.*
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+  RUSTFLAGS: -D warnings
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  pre-release-gate:
+    name: Pre-release Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify release tag
+        shell: bash
+        run: |
+          if [[ ! "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.+][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Release workflow requires a semver tag; got ${RELEASE_TAG}."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # stable
+        with:
+          toolchain: stable
+          components: clippy, rustfmt
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-release-gate-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-release-gate-
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --all-targets --all-features -- -D warnings
+      - run: cargo test --all-targets --all-features
+      - run: cargo build --release
+      - run: ./target/release/jira --help > /dev/null
+      - run: |
+          mkdir -p /tmp/jira-man
+          ./target/release/jira completions man --dir /tmp/jira-man
+          test -s /tmp/jira-man/jira.1
+          test "$(find /tmp/jira-man -name '*.1' | wc -l)" -ge 50
+
+  build-assets:
+    name: Build ${{ matrix.target }}
+    needs: pre-release-gate
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            os: macos-latest
+          - target: x86_64-apple-darwin
+            os: macos-latest
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9 # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-${{ matrix.target }}-cargo-release-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-${{ matrix.target }}-cargo-release-
+      - run: cargo build --release --target ${{ matrix.target }}
+      - name: Stage package assets
+        shell: bash
+        run: |
+          package="jira-${{ matrix.target }}"
+          rm -rf "$package"
+          mkdir -p "$package/bin" "$package/completions" "$package/man"
+          cp README.md LICENSE CHANGELOG.md "$package/"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp "target/${{ matrix.target }}/release/jira.exe" "$package/bin/"
+          else
+            cp "target/${{ matrix.target }}/release/jira" "$package/bin/"
+          fi
+          cargo run -- completions shell bash > "$package/completions/jira.bash"
+          cargo run -- completions shell zsh > "$package/completions/_jira"
+          cargo run -- completions shell fish > "$package/completions/jira.fish"
+          cargo run -- completions shell powershell > "$package/completions/jira.ps1"
+          cargo run -- completions shell nushell > "$package/completions/jira.nu"
+          cargo run -- completions man --dir "$package/man"
+          test -s "$package/man/jira.1"
+          test "$(find "$package/man" -name '*.1' | wc -l)" -ge 50
+      - name: Package Unix
+        if: runner.os != 'Windows'
+        run: |
+          tar czf "${GITHUB_WORKSPACE}/jira-${{ matrix.target }}.tar.gz" "jira-${{ matrix.target }}"
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        run: |
+          7z a "${GITHUB_WORKSPACE}/jira-${{ matrix.target }}.zip" "jira-${{ matrix.target }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jira-${{ matrix.target }}
+          path: jira-${{ matrix.target }}.*
+          if-no-files-found: error
+
+  create-release:
+    name: Create GitHub Release
+    needs: build-assets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: jira-*
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        shell: bash
+        run: |
+          cd dist
+          sha256sum jira-* > checksums-sha256.txt
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist/* --clobber
+          else
+            gh release create "$RELEASE_TAG" --title "$RELEASE_TAG" --generate-notes dist/*
+          fi

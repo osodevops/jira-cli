@@ -1,0 +1,49 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira-cache-refresh 1  "jira-cache-refresh " 
+.SH NAME
+jira\-cache\-refresh \- Refresh cached Jira metadata
+.SH SYNOPSIS
+\fBjira cache refresh\fR [\fB\-\-project\fR] [\fB\-\-board\fR] [\fB\-\-sprint\-state\fR] [\fB\-\-user\-query\fR] [\fB\-\-force\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fIRESOURCE\fR] 
+.SH DESCRIPTION
+Refresh cached Jira metadata
+.SH OPTIONS
+.TP
+\fB\-\-project\fR \fI<PROJECT>\fR
+
+.TP
+\fB\-\-board\fR \fI<BOARD>\fR
+
+.TP
+\fB\-\-sprint\-state\fR \fI<SPRINT_STATE>\fR
+
+.TP
+\fB\-\-user\-query\fR \fI<USER_QUERY>\fR [default: ]
+
+.TP
+\fB\-\-force\fR
+
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.TP
+[\fIRESOURCE\fR]
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+all
+.IP \(bu 2
+projects
+.IP \(bu 2
+fields
+.IP \(bu 2
+users
+.IP \(bu 2
+boards
+.IP \(bu 2
+sprints
+.IP \(bu 2
+epics
+.RE

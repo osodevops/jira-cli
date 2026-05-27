@@ -1,0 +1,29 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH jira-sprint-list 1  "jira-sprint-list " 
+.SH NAME
+jira\-sprint\-list \- List sprints for a board
+.SH SYNOPSIS
+\fBjira sprint list\fR [\fB\-\-board\fR] [\fB\-\-state\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+List sprints for a board
+.SH OPTIONS
+.TP
+\fB\-\-board\fR \fI<BOARD>\fR
+
+.TP
+\fB\-\-state\fR \fI<STATE>\fR
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+active
+.IP \(bu 2
+future
+.IP \(bu 2
+closed
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
